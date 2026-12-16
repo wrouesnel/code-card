@@ -61,6 +61,16 @@
       min-height: 1.5em;
     }
 
+    /* Only in the GitHub Pages copy: see src/hosted-banner.html. */
+    .hosted-banner {
+      margin: -1rem 0 1.5rem;
+      padding: 0.75rem 1rem;
+      max-width: 60rem;
+      border: 1px solid #c9a227;
+      border-radius: 0.25rem;
+      background: #fff8dc;
+    }
+
     .hint {
       color: #666;
       font-size: 0.9em;
@@ -170,7 +180,7 @@
       </form>
       <p class="hint encoded-only">
         Encoded cards are deterministic: the same salt, keyword and code always produce the same
-        card, identical to the <code>code-card encoded</code> command. If you use a random salt,
+        card, identical to the original Python <code>code-card</code>. If you use a random salt,
         keep a copy of it: you need it to generate the same card again.
       </p>
       <p class="hint">
@@ -186,7 +196,8 @@
   <script>
     "use strict";
 
-    // Card geometry in PDF points with the origin at the bottom left, matching pkg/codecard/render.go.
+    // Card geometry in PDF points with the origin at the bottom left, matching the original
+    // Python implementation's PDF layout.
     const MM = 72 / 25.4;
     const PAGE = { x: 56.0 * MM, y: 85.6 * MM };
     const BORDER_MARGIN = { x: 1 * MM, y: 1 * MM };

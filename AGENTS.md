@@ -1,55 +1,28 @@
-Use README.md files to understand program intent and structure.
+Use README.md to understand the program's intent and structure.
 
-Binary outputs must build via `go run mage.go binary`.
+The product is a single self-contained HTML page. `src/index.html` and `src/codecard.js` are the
+source; `npm run build` inlines and minifies them into `dist/`. Keep it that way: no frameworks,
+no runtime dependencies, no network requests from the page, and keep `src/index.html` openable
+directly from `file://`.
 
-Build without CGO.
-
-Use the [afero package](https://github.com/spf13/afero) to abstract filesystem
-access, ideally via the [pathlib package](https://github.com/chigopher/pathlib)
-except in application startup entrypoints where no configuration has been loaded
-yet.
-
-If a web application is being developed then implement all endpoints using OpenAPI 3
-and use `oapi-codegen` to build Echo v5 (`go get github.com/labstack/echo/v5`) based
-servers.
-
-Use the [zap logger](https://go.uber.org/zap) for logging and favor using the
-[logutil package](https://github.com/wrouesnel/go.logutil). Any function taking
-a `context.Context` should use `logutil.FromCtx` to get a context-aware logger.
-
-Implement all binary applications as exportable packages under `pkg/entrypoints/<binary name>`
-and keep code under `cmd/` to an absolute minimum. Replace `-` with `_` in the binary name to
-get the package name, e.g. `cmd/foo-bar` is implemented by `pkg/entrypoints/foo_bar`. Each new
-binary also needs an entry in `.gitignore` for the symlink `go run mage.go binary` creates.
-
-Test entrypoints by calling `Entrypoint(ctx, args)` directly, as in
-`pkg/entrypoints/code_card/entrypoint_test.go`.
+Keep the dependency list short. esbuild (for minifying) is the only dependency; tests use Node's
+built-in `node:test`. Don't add a package for something a few lines of code can do.
 
 ## Build commands
 
-Run all build commands from the repository root. `go run mage.go -l` lists every target.
+Run from the repository root, with the Node.js version in `.nvmrc`.
 
-* `go run mage.go binary` - build for the current platform into `bin/` and symlink it into
-  the repository root.
-* `go run mage.go test` - run the tests. `go run mage.go coverage` merges coverage into
-  `.cover.out` afterwards.
-* `go run mage.go lint` - run golangci-lint (configured by `.golangci.yml`).
-* `go run mage.go style` - check formatting. `go run mage.go fmt` fixes it.
+* `npm ci` - install the dependencies.
+* `npm test` - run the tests.
+* `npm run build` - build `dist/code-card.html`, `dist/code-card.unminified.html` and
+  `dist/site/index.html` (the GitHub Pages demo, with the banner from `src/hosted-banner.html`).
 
-CI runs `style`, `lint`, `test` and `binary`, all of which must pass.
+CI runs `npm test` and `npm run build`, which must pass.
 
 ## Compatibility
 
-Encoded card tables must stay identical to those of the original Python implementation, which
-is why `pkg/pyrandom` reproduces CPython's Mersenne Twister. Don't change how
-`codecard.SemiRandomTable` consumes random numbers: the test vectors in
-`pkg/codecard/codecard_test.go` come from the Python version.
-
-`staticsite/codecard.js` is a JavaScript port of the same algorithm and must stay in step with
-`pkg/codecard`. `staticsite/codecard_test.go` checks it against the Go implementation.
-
-## Web interface
-
-A web interface is optional. If `web/package.json` exists, the build installs the Node.js
-version in `.nvmrc` and builds `web/` into `web/dist` for embedding. Otherwise the web build
-is skipped. Set `SKIP_WEB=1` to skip it regardless.
+Encoded card tables must stay identical to those of the original Python implementation, which is
+why `codecard.js` reproduces CPython's Mersenne Twister. Don't change how `semiRandomTable`
+consumes random numbers. `test/testdata/vectors.json` holds the Python implementation's output,
+made by `test/testdata/generate_vectors.py`; never edit it by hand or regenerate it from
+`codecard.js`.

@@ -1,6 +1,6 @@
 /*
- * Code card generator: a browser port of pkg/codecard. Encoded tables are identical to those
- * produced by the Go and original Python implementations for the same salt, code and keyword.
+ * Code card generator. Encoded tables are identical to those produced by the original Python
+ * implementation for the same salt, code and keyword: test/testdata/vectors.json holds its output.
  *
  * This is a classic script (not a module) so the page also works when opened from file://.
  * It exposes everything on globalThis.CodeCard, and has no dependencies on browser APIs other
@@ -195,7 +195,7 @@
   const MT_M = 397;
 
   // PyRandom is a Mersenne Twister (MT19937) seeded and consumed exactly as CPython's
-  // random.Random(bytes) is. See pkg/pyrandom. It is NOT cryptographically secure.
+  // random.Random(bytes) is. It is NOT cryptographically secure.
   class PyRandom {
     // seed is a byte array. Like CPython's seeding version 2, it is extended with its SHA-512
     // digest and interpreted as a big-endian integer, which is split into 32-bit words least

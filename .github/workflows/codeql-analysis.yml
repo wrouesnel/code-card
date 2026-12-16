@@ -1,4 +1,3 @@
----
 name: "CodeQL"
 
 on:
@@ -19,30 +18,15 @@ jobs:
       contents: read
       security-events: write
 
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [ 'go' ]
-
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
+        uses: actions/checkout@v7
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
-          # Autobuild doesn't know about mage - build with the project's own build instead.
-          build-mode: manual
-          # queries: security-extended,security-and-quality
-
-      - name: Build
-        run: go run mage.go binary
+          languages: javascript-typescript
+          build-mode: none
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
