@@ -2,7 +2,7 @@
   "name": "code-card",
   "private": true,
   "description": "Generate credit card sized random code lookup cards",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

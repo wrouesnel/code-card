@@ -81,3 +81,7 @@ Download it and run use it locally - don't run it off a random web site.
 Random cards use the system's secure random source. PDFs are rendered with
 [fpdf](https://codeberg.org/go-pdf/fpdf) using the built-in Courier font, so no CGO or font
 files are needed.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
